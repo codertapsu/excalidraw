@@ -15,7 +15,7 @@
     "  raw     - https://raw.githubusercontent.com/<repo>/<branch>/<outDir>/<file>  (legacy)"
   ],
   "tag": "codertapsu",
-  "revision": 9,
+  "revision": 10,
   "repository": "codertapsu/excalidraw",
   "upstreamRepository": "excalidraw/excalidraw",
   "upstreamSyncedCommit": "786ab266ff3a9cfffaed16804cf9132b44bc08ae",
