@@ -13,6 +13,11 @@
   // to account for LS due to rendering icons after new link created
   min-height: 42px;
 
+  // nearly as wide as the editor there, it would lie under the menu button
+  .excalidraw--mobile & {
+    z-index: var(--zIndex-ui-top);
+  }
+
   &-input,
   button {
     z-index: 100;

@@ -7,6 +7,9 @@ import { isInteractive } from "@excalidraw/common";
 import { useEditorInterface } from "./App";
 import { Island } from "./Island";
 
+/** an editor narrower than this has no room for a popover beside its trigger */
+const MIN_WIDTH_TO_OPEN_BESIDE = 500;
+
 interface PropertiesPopoverProps {
   className?: string;
   container: HTMLDivElement | null;
@@ -40,8 +43,13 @@ export const PropertiesPopover = React.forwardRef<
     ref,
   ) => {
     const editorInterface = useEditorInterface();
+    const isPhone = editorInterface.formFactor === "phone";
     const isMobilePortrait =
-      editorInterface.formFactor === "phone" && !editorInterface.isLandscape;
+      isPhone &&
+      (!editorInterface.isLandscape ||
+        // embedded in a page, the editor may be wider than high on a phone that
+        // is held upright
+        (container?.clientWidth ?? 0) < MIN_WIDTH_TO_OPEN_BESIDE);
 
     return (
       <Popover.Portal container={container}>
@@ -56,8 +64,7 @@ export const PropertiesPopover = React.forwardRef<
           collisionBoundary={container ?? undefined}
           style={{
             zIndex: "var(--zIndex-ui-styles-popup)",
-            marginLeft:
-              editorInterface.formFactor === "phone" ? "0.5rem" : undefined,
+            marginLeft: isPhone ? "0.5rem" : undefined,
           }}
           onPointerLeave={onPointerLeave}
           onKeyDown={onKeyDown}
@@ -84,7 +91,18 @@ export const PropertiesPopover = React.forwardRef<
             onClose();
           }}
         >
-          <Island padding={3} style={style}>
+          <Island
+            padding={3}
+            style={
+              isPhone
+                ? {
+                    ...style,
+                    maxHeight: "var(--radix-popover-content-available-height)",
+                    overflowY: "auto",
+                  }
+                : style
+            }
+          >
             {children}
           </Island>
           <Popover.Arrow
