@@ -109,7 +109,8 @@ export const FontPickerList = React.memo(
     const { container } = useExcalidrawContainer();
     const app = useApp();
     const { fonts } = app;
-    const { showDeprecatedFonts } = useAppProps();
+    const { showDeprecatedFonts, UIOptions } = useAppProps();
+    const offeredFamilies = UIOptions.fontFamilies;
     const stylesPanelMode = useStylesPanelMode();
 
     const [searchTerm, setSearchTerm] = useState("");
@@ -162,9 +163,10 @@ export const FontPickerList = React.memo(
         allFonts.filter(
           (font) =>
             !sceneFamilies.has(font.value) &&
+            (!offeredFamilies || offeredFamilies.includes(font.value)) &&
             (showDeprecatedFonts || !font.deprecated), // skip deprecated fonts
         ),
-      [allFonts, sceneFamilies, showDeprecatedFonts],
+      [allFonts, sceneFamilies, offeredFamilies, showDeprecatedFonts],
     );
 
     const filteredFonts = useMemo(

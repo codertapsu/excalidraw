@@ -75,7 +75,7 @@ const Footer = ({
         >
           <div style={{ position: "relative" }}>
             {renderWelcomeScreen && <WelcomeScreenHelpHintTunnel.Out />}
-            {defaultUIEnabled && (
+            {defaultUIEnabled && app.props.UIOptions.helpButton !== false && (
               <HelpButton
                 onClick={() => actionManager.executeAction(actionShortcuts)}
               />

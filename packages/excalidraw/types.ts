@@ -1013,9 +1013,31 @@ export type CanvasActions = Partial<{
 export type UIOptions = Partial<{
   dockedSidebarBreakpoint: number;
   canvasActions: CanvasActions;
-  tools: {
+  /**
+   * Tools to take out of the editor: `false` removes one from the toolbars,
+   * the command palette and the shortcuts. All of them are there by default.
+   */
+  tools: Partial<{
     image: boolean;
-  };
+    /** also removes "wrap selection in frame" from the context menu */
+    frame: boolean;
+    /** a pasted link becomes text then, not an embed */
+    embeddable: boolean;
+    laser: boolean;
+    /** the "Mermaid to Excalidraw" dialog */
+    mermaid: boolean;
+  }>;
+  /**
+   * Families to offer in the font picker, for hosts whose users write in a
+   * script that not every bundled font covers. A family that is in the scene
+   * already stays available. All of them by default.
+   */
+  fontFamilies: readonly FontFamilyValues[];
+  /**
+   * The question mark in the corner, which opens the list of shortcuts.
+   * @default true
+   */
+  helpButton: boolean;
   /**
    * Optionally control the editor form factor and desktop UI mode from the host app.
    * If not provided, we will take care of it internally.
@@ -1089,6 +1111,7 @@ export type AppClassProperties = {
   drawShape: App["drawShape"];
   cursor: App["cursor"];
   isToolLocked: App["isToolLocked"];
+  isToolSupported: App["isToolSupported"];
   getEffectiveGridSize: App["getEffectiveGridSize"];
   setPlugins: App["setPlugins"];
   plugins: App["plugins"];

@@ -17,6 +17,7 @@ import {
   HandToolButton,
   ImageToolButton,
   isToolButtonDisabled,
+  isToolOffered,
   SelectionToolPopover,
   TextToolButton,
   TOOLS,
@@ -106,8 +107,12 @@ export const MobileToolbar = ({ app, setAppState }: MobileToolbarProps) => {
   const ADDITIONAL_WIDTH = WIDTH + GAP;
 
   const showTextToolOutside = toolbarWidth >= MIN_WIDTH + 1 * ADDITIONAL_WIDTH;
-  const showImageToolOutside = toolbarWidth >= MIN_WIDTH + 2 * ADDITIONAL_WIDTH;
-  const showFrameToolOutside = toolbarWidth >= MIN_WIDTH + 3 * ADDITIONAL_WIDTH;
+  const imageToolOffered = isToolOffered(app, "image");
+  const frameToolOffered = isToolOffered(app, "frame");
+  const showImageToolOutside =
+    imageToolOffered && toolbarWidth >= MIN_WIDTH + 2 * ADDITIONAL_WIDTH;
+  const showFrameToolOutside =
+    frameToolOffered && toolbarWidth >= MIN_WIDTH + 3 * ADDITIONAL_WIDTH;
 
   const extraTools: readonly typeof activeTool.type[] = (
     ["text", "frame", "embeddable", "laser", "magicframe"] as const
@@ -256,7 +261,7 @@ export const MobileToolbar = ({ app, setAppState }: MobileToolbarProps) => {
             </DropdownMenu.Item>
           )}
 
-          {!showImageToolOutside && (
+          {imageToolOffered && !showImageToolOutside && (
             <DropdownMenu.Item
               onSelect={() => app.setActiveTool({ type: "image" })}
               icon={ImageIcon}
@@ -267,7 +272,7 @@ export const MobileToolbar = ({ app, setAppState }: MobileToolbarProps) => {
               {t("toolBar.image")}
             </DropdownMenu.Item>
           )}
-          {!showFrameToolOutside && (
+          {frameToolOffered && !showFrameToolOutside && (
             <DropdownMenu.Item
               onSelect={() => app.setActiveTool({ type: "frame" })}
               icon={frameToolIcon}
@@ -279,15 +284,17 @@ export const MobileToolbar = ({ app, setAppState }: MobileToolbarProps) => {
               {t("toolBar.frame")}
             </DropdownMenu.Item>
           )}
-          <DropdownMenu.Item
-            onSelect={() => app.setActiveTool({ type: "embeddable" })}
-            icon={EmbedIcon}
-            data-testid="toolbar-embeddable"
-            selected={embeddableToolSelected}
-            disabled={isToolButtonDisabled(app, "embeddable")}
-          >
-            {t("toolBar.embeddable")}
-          </DropdownMenu.Item>
+          {isToolOffered(app, "embeddable") && (
+            <DropdownMenu.Item
+              onSelect={() => app.setActiveTool({ type: "embeddable" })}
+              icon={EmbedIcon}
+              data-testid="toolbar-embeddable"
+              selected={embeddableToolSelected}
+              disabled={isToolButtonDisabled(app, "embeddable")}
+            >
+              {t("toolBar.embeddable")}
+            </DropdownMenu.Item>
+          )}
           <DropdownMenu.Item
             onSelect={() => app.setActiveTool({ type: "autoshape" })}
             icon={drawShapeToolIcon}
@@ -298,27 +305,35 @@ export const MobileToolbar = ({ app, setAppState }: MobileToolbarProps) => {
           >
             {t("toolBar.autoshape")}
           </DropdownMenu.Item>
-          <DropdownMenu.Item
-            onSelect={() => app.setActiveTool({ type: "laser" })}
-            icon={laserPointerToolIcon}
-            data-testid="toolbar-laser"
-            selected={laserToolSelected}
-            shortcut={KEYS.K.toLocaleUpperCase()}
-            disabled={isToolButtonDisabled(app, "laser")}
-          >
-            {t("toolBar.laser")}
-          </DropdownMenu.Item>
-          <div style={{ margin: "6px 0", fontSize: 14, fontWeight: 600 }}>
-            Generate
-          </div>
+          {isToolOffered(app, "laser") && (
+            <DropdownMenu.Item
+              onSelect={() => app.setActiveTool({ type: "laser" })}
+              icon={laserPointerToolIcon}
+              data-testid="toolbar-laser"
+              selected={laserToolSelected}
+              shortcut={KEYS.K.toLocaleUpperCase()}
+              disabled={isToolButtonDisabled(app, "laser")}
+            >
+              {t("toolBar.laser")}
+            </DropdownMenu.Item>
+          )}
+          {(app.props.aiEnabled !== false || isToolOffered(app, "mermaid")) && (
+            <div style={{ margin: "6px 0", fontSize: 14, fontWeight: 600 }}>
+              Generate
+            </div>
+          )}
           {app.props.aiEnabled !== false && <TTDDialogTriggerTunnel.Out />}
-          <DropdownMenu.Item
-            onSelect={() => app.setOpenDialog({ name: "ttd", tab: "mermaid" })}
-            icon={mermaidLogoIcon}
-            data-testid="toolbar-embeddable"
-          >
-            {t("toolBar.mermaidToExcalidraw")}
-          </DropdownMenu.Item>
+          {isToolOffered(app, "mermaid") && (
+            <DropdownMenu.Item
+              onSelect={() =>
+                app.setOpenDialog({ name: "ttd", tab: "mermaid" })
+              }
+              icon={mermaidLogoIcon}
+              data-testid="toolbar-mermaid"
+            >
+              {t("toolBar.mermaidToExcalidraw")}
+            </DropdownMenu.Item>
+          )}
           {app.props.aiEnabled !== false && app.plugins.diagramToCode && (
             <>
               <DropdownMenu.Item

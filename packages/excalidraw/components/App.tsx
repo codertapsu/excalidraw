@@ -4555,6 +4555,7 @@ class App extends React.Component<AppProps, AppState> {
 
     if (
       !isPlainPaste &&
+      this.isToolSupported("embeddable") &&
       embbeddableUrls.length > 0 &&
       embbeddableUrls.length === nonEmptyLines.length
     ) {
@@ -13047,6 +13048,7 @@ class App extends React.Component<AppProps, AppState> {
       const text = textItem.value;
       if (
         text &&
+        this.isToolSupported("embeddable") &&
         embeddableURLValidator(text, this.props.validateEmbeddable) &&
         (/^(http|https):\/\/[^\s/$.?#].[^\s]*$/.test(text) ||
           getEmbedLink(text)?.type === "video")

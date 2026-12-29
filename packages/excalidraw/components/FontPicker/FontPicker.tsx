@@ -7,6 +7,7 @@ import { FONT_FAMILY } from "@excalidraw/common";
 import type { FontFamilyValues } from "@excalidraw/element/types";
 
 import { t } from "../../i18n";
+import { useAppProps } from "../App";
 import { RadioSelection } from "../RadioSelection";
 import { ButtonSeparator } from "../ButtonSeparator";
 import {
@@ -73,7 +74,17 @@ export const FontPicker = React.memo(
     onPopupChange,
     compactMode = false,
   }: FontPickerProps) => {
-    const defaultFonts = useMemo(() => DEFAULT_FONTS, []);
+    const offeredFamilies = useAppProps().UIOptions.fontFamilies;
+    const defaultFonts = useMemo(
+      () =>
+        offeredFamilies
+          ? DEFAULT_FONTS.filter(
+              ({ value }) =>
+                offeredFamilies.includes(value) || value === selectedFontFamily,
+            )
+          : DEFAULT_FONTS,
+      [offeredFamilies, selectedFontFamily],
+    );
     const onSelectCallback = useCallback(
       (value: number | false) => {
         if (value) {

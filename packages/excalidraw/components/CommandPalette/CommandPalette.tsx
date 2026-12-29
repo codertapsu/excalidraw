@@ -575,7 +575,8 @@ function CommandPaletteInner({
           category: DEFAULT_CATEGORIES.tools,
           icon: mermaidLogoIcon,
           viewMode: false,
-          predicate: appProps.aiEnabled,
+          predicate:
+            appProps.aiEnabled && appProps.UIOptions.tools?.mermaid !== false,
           perform: () => {
             setAppState((state) => ({
               ...state,

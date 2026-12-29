@@ -126,6 +126,7 @@ const ExcalidrawBase = (props: ExcalidrawProps) => {
       ...canvasActions,
     },
     tools: {
+      ...props.UIOptions?.tools,
       image: props.UIOptions?.tools?.image ?? true,
     },
   };
@@ -226,8 +227,8 @@ const ExcalidrawBase = (props: ExcalidrawProps) => {
           activeTool={activeTool}
           zenModeEnabled={zenModeEnabled}
           gridModeEnabled={gridModeEnabled}
-          libraryReturnUrl={libraryReturnUrl}
           objectsSnapModeEnabled={objectsSnapModeEnabled}
+          libraryReturnUrl={libraryReturnUrl}
           theme={theme}
           name={name}
           renderCustomStats={renderCustomStats}

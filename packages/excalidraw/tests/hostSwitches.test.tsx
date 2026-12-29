@@ -1,9 +1,16 @@
 import React from "react";
 
-import { Excalidraw } from "../index";
+import { FONT_FAMILY } from "@excalidraw/common";
+
+import type { FontFamilyValues } from "@excalidraw/element/types";
+
+import { createPasteEvent } from "../clipboard";
+import { CommandPalette, Excalidraw } from "../index";
+import english from "../locales/en.json";
 import { isSnappingEnabled } from "../snapping";
 
 import { API } from "./helpers/api";
+import { Keyboard } from "./helpers/ui";
 import {
   GlobalTestState,
   act,
@@ -15,9 +22,21 @@ import {
   waitFor,
 } from "./test-utils";
 
-import type { ExcalidrawProps } from "../types";
+import type { ExcalidrawProps, UIOptions } from "../types";
 
 const { h } = window;
+
+/** one that may be embedded */
+const LINK = "https://www.youtube.com/watch?v=gkGMXY0wekg";
+
+/** what a host hands over that wants none of the tools it may take out */
+const NO_EXTRA_TOOLS: UIOptions["tools"] = {
+  image: false,
+  frame: false,
+  embeddable: false,
+  laser: false,
+  mermaid: false,
+};
 
 const find = async (selector: string) =>
   waitFor(() => {
@@ -58,6 +77,267 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.unstubAllGlobals();
+  restoreOriginalGetBoundingClientRect();
+});
+
+describe("UIOptions.tools", () => {
+  const openExtraTools = async (
+    formFactor: "phone" | "desktop",
+    props: ExcalidrawProps = {},
+  ) => {
+    await render(
+      <Excalidraw
+        {...props}
+        UIOptions={{ ...props.UIOptions, getFormFactor: () => formFactor }}
+      />,
+    );
+    fireEvent.resize(window);
+    await waitFor(() =>
+      expect(h.app.editorInterface.formFactor).toBe(formFactor),
+    );
+    fireEvent.click(await find(".App-toolbar__extra-tools-trigger"));
+    return find(".App-toolbar__extra-tools-dropdown");
+  };
+
+  it.each(["phone", "desktop"] as const)(
+    "leaves every tool in by default (%s)",
+    async (formFactor) => {
+      const menu = await openExtraTools(formFactor);
+
+      for (const tool of ["frame", "embeddable", "laser", "mermaid"]) {
+        expect([tool, has(menu, `toolbar-${tool}`)]).toEqual([tool, true]);
+      }
+      expect(menu.textContent).toContain("Generate");
+    },
+  );
+
+  it.each(["phone", "desktop"] as const)(
+    "takes them out of the menu, and the heading with them (%s)",
+    async (formFactor) => {
+      const menu = await openExtraTools(formFactor, {
+        aiEnabled: false,
+        UIOptions: { tools: NO_EXTRA_TOOLS },
+      });
+
+      for (const tool of Object.keys(NO_EXTRA_TOOLS)) {
+        expect([tool, has(document, `toolbar-${tool}`)]).toEqual([tool, false]);
+      }
+      expect(has(menu, "toolbar-autoshape")).toBe(true);
+      expect(menu.textContent).not.toContain("Generate");
+    },
+  );
+
+  it.each(["frame", "embeddable", "laser", "mermaid"] as const)(
+    "takes out %s alone",
+    async (tool) => {
+      const menu = await openExtraTools("phone", {
+        UIOptions: { tools: { [tool]: false } },
+      });
+
+      for (const other of ["frame", "embeddable", "laser", "mermaid"]) {
+        expect([other, has(menu, `toolbar-${other}`)]).toEqual([
+          other,
+          other !== tool,
+        ]);
+      }
+    },
+  );
+
+  it("takes out what a wide phone shows beside the menu", async () => {
+    const beside = async (tools: UIOptions["tools"]) => {
+      mockBoundingClientRect({ width: 600, height: 800 });
+      const menu = await openExtraTools("phone", { UIOptions: { tools } });
+      return ["text", "image", "frame"].filter(
+        (tool) =>
+          has(document, `toolbar-${tool}`) && !has(menu, `toolbar-${tool}`),
+      );
+    };
+
+    expect(await beside({})).toEqual(["text", "image", "frame"]);
+    unmountComponent();
+
+    expect(await beside(NO_EXTRA_TOOLS)).toEqual(["text"]);
+  });
+
+  it("takes out the laser of a live room", async () => {
+    const isThere = () => !!document.querySelector(".ToolIcon__LaserPointer");
+
+    await render(<Excalidraw isCollaborating={true} />);
+    expect(isThere()).toBe(true);
+    unmountComponent();
+
+    await render(
+      <Excalidraw
+        isCollaborating={true}
+        UIOptions={{ tools: { laser: false } }}
+      />,
+    );
+    expect(isThere()).toBe(false);
+  });
+
+  it("takes out their shortcuts", async () => {
+    const pressBoth = () =>
+      ["f", "k"].map((key) => {
+        act(() => h.app.setActiveTool({ type: "selection" }));
+        Keyboard.keyPress(key);
+        return h.state.activeTool.type;
+      });
+
+    await render(<Excalidraw handleKeyboardGlobally={true} />);
+    expect(pressBoth()).toEqual(["frame", "laser"]);
+    unmountComponent();
+
+    await render(
+      <Excalidraw
+        handleKeyboardGlobally={true}
+        UIOptions={{ tools: NO_EXTRA_TOOLS }}
+      />,
+    );
+    expect(pressBoth()).toEqual(["selection", "selection"]);
+  });
+
+  it("takes out their commands", async () => {
+    const commands = async (props: ExcalidrawProps) => {
+      await render(
+        <Excalidraw {...props}>
+          <CommandPalette />
+        </Excalidraw>,
+      );
+      act(() => {
+        h.setState({ openDialog: { name: "commandPalette" } });
+      });
+      const palette = await find(".command-palette-dialog");
+      await waitFor(() =>
+        expect(palette.textContent).toContain(english.toolBar.rectangle),
+      );
+      return palette.textContent!;
+    };
+    const names = [
+      english.toolBar.frame,
+      english.toolBar.embeddable,
+      english.toolBar.laser,
+      english.toolBar.mermaidToExcalidraw,
+      english.toolBar.library,
+    ];
+
+    const all = await commands({});
+    expect(names.filter((name) => all.includes(name))).toEqual(names);
+    unmountComponent();
+
+    const fewer = await commands({
+      hideLibrary: true,
+      UIOptions: { tools: NO_EXTRA_TOOLS },
+    });
+    expect(names.filter((name) => fewer.includes(name))).toEqual([]);
+  });
+
+  it("offers no frame around a selection without the frame tool", async () => {
+    await render(<Excalidraw />);
+    expect(has(await openContextMenu(), "wrapSelectionInFrame")).toBe(true);
+    unmountComponent();
+
+    await render(<Excalidraw UIOptions={{ tools: { frame: false } }} />);
+    expect(has(await openContextMenu(), "wrapSelectionInFrame")).toBe(false);
+  });
+
+  it("pastes a link as text without the embeddable tool", async () => {
+    Object.assign(document, {
+      elementFromPoint: () => GlobalTestState.canvas,
+    });
+    const paste = async (tools: UIOptions["tools"]) => {
+      await render(<Excalidraw autoFocus={true} UIOptions={{ tools }} />);
+      document.dispatchEvent(
+        createPasteEvent({
+          types: { "text/plain": LINK },
+        }),
+      );
+      await waitFor(() => expect(h.elements.length).toBe(1));
+      return h.elements[0].type;
+    };
+
+    expect(await paste({})).toBe("embeddable");
+    unmountComponent();
+
+    expect(await paste({ embeddable: false })).toBe("text");
+  });
+
+  it("leaves a dropped link alone without the embeddable tool", async () => {
+    const drop = async (tools: UIOptions["tools"]) => {
+      await render(<Excalidraw UIOptions={{ tools }} />);
+      await API.drop([{ kind: "string", type: "text/plain", value: LINK }]);
+      // long enough for the editor to read what was dropped
+      await act(() => new Promise((resolve) => setTimeout(resolve, 50)));
+      return h.elements.map(({ type }) => type);
+    };
+
+    expect(await drop({})).toEqual(["embeddable"]);
+    unmountComponent();
+
+    expect(await drop({ embeddable: false })).toEqual([]);
+  });
+});
+
+describe("UIOptions.fontFamilies", () => {
+  /** opens the list of fonts for a text written in the given one */
+  const openFonts = async (
+    fontFamily: FontFamilyValues,
+    fontFamilies?: UIOptions["fontFamilies"],
+  ) => {
+    await render(<Excalidraw UIOptions={{ fontFamilies }} />);
+    const text = API.createElement({ type: "text", text: "Aa", fontFamily });
+    API.setElements([text]);
+    API.setSelectedElements([text]);
+    fireEvent.click(await find('[data-testid="font-family-show-fonts"]'));
+    const list = await find(".dropdown-menu.fonts");
+    return ["Excalifont", "Nunito", "Lilita One", "Comic Shanns"].filter(
+      (name) => list.textContent!.includes(name),
+    );
+  };
+  const quick = () =>
+    ["hand-drawn", "normal", "code"].filter((name) =>
+      has(document, `font-family-${name}`),
+    );
+
+  it("offers every font by default", async () => {
+    expect(await openFonts(FONT_FAMILY.Excalifont)).toEqual([
+      "Excalifont",
+      "Nunito",
+      "Lilita One",
+      "Comic Shanns",
+    ]);
+    expect(quick()).toEqual(["hand-drawn", "normal", "code"]);
+  });
+
+  it("offers the host's fonts only", async () => {
+    expect(
+      await openFonts(FONT_FAMILY.Excalifont, [
+        FONT_FAMILY.Excalifont,
+        FONT_FAMILY.Nunito,
+      ]),
+    ).toEqual(["Excalifont", "Nunito"]);
+    expect(quick()).toEqual(["hand-drawn", "normal"]);
+  });
+
+  it("keeps a font the scene uses already", async () => {
+    expect(
+      await openFonts(FONT_FAMILY["Comic Shanns"], [
+        FONT_FAMILY.Excalifont,
+        FONT_FAMILY.Nunito,
+      ]),
+    ).toEqual(["Excalifont", "Nunito", "Comic Shanns"]);
+    expect(quick()).toEqual(["hand-drawn", "normal", "code"]);
+  });
+});
+
+describe("UIOptions.helpButton", () => {
+  it("is there by default, and goes on request", async () => {
+    await render(<Excalidraw />);
+    expect(document.querySelector(".help-icon")).not.toBeNull();
+    unmountComponent();
+
+    await render(<Excalidraw UIOptions={{ helpButton: false }} />);
+    expect(document.querySelector(".help-icon")).toBeNull();
+  });
 });
 
 describe("a hidden library", () => {
@@ -92,10 +372,6 @@ describe("a hidden library", () => {
 });
 
 describe("the popup of a link", () => {
-  afterEach(() => {
-    restoreOriginalGetBoundingClientRect();
-  });
-
   it.each([
     [320, 0],
     [320, 300],

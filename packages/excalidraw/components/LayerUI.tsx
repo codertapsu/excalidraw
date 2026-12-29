@@ -56,6 +56,7 @@ import { JSONExportDialog } from "./JSONExportDialog";
 import { LaserPointerButton } from "./LaserPointerButton";
 import { Toast } from "./Toast";
 import { Toolbar } from "./Toolbar";
+import { isToolOffered } from "./Tools";
 
 import "./LayerUI.scss";
 import "./Toolbar.scss";
@@ -363,7 +364,7 @@ const LayerUI = ({
                           onLockToggle={onLockToggle}
                           heading={heading}
                         />
-                        {isCollaborating && (
+                        {isCollaborating && isToolOffered(app, "laser") && (
                           <Island
                             style={{
                               marginLeft: spacing.collabMarginLeft,

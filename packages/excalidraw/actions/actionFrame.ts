@@ -130,6 +130,7 @@ export const actionWrapSelectionInFrame = register({
     const selectedElements = getSelectedElements(elements, appState);
 
     return (
+      app.isToolSupported("frame") &&
       selectedElements.length > 0 &&
       !selectedElements.some((element) => isFrameLikeElement(element))
     );

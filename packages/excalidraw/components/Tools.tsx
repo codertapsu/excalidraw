@@ -32,6 +32,7 @@ import {
 
 import type {
   AppClassProperties,
+  AppProps,
   AppState,
   ToolType,
   UIAppState,
@@ -219,6 +220,16 @@ export const findShapeByKey = (
  */
 export const isToolButtonDisabled = (app: AppClassProperties, type: string) =>
   app.props.activeTool != null && app.props.activeTool.type !== type;
+
+/**
+ * Whether the host leaves a tool in the editor (`UIOptions.tools`), and its
+ * entry is rendered. Unlike `app.isToolSupported()`, which also asks whether
+ * the tool may be used right now.
+ */
+export const isToolOffered = (
+  app: AppClassProperties,
+  tool: keyof NonNullable<AppProps["UIOptions"]["tools"]>,
+) => app.props.UIOptions.tools?.[tool] !== false;
 
 export type ToolButtonComponentProps = {
   app: AppClassProperties;
