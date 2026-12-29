@@ -42,7 +42,8 @@ export function loadForkConfig() {
 
 /**
  * Build commands, in dependency order. The root `build:packages` script covers
- * the chain common -> fractional-indexing -> math -> element -> excalidraw;
+ * the chain common -> fractional-indexing -> laser-pointer -> math -> element
+ * -> excalidraw;
  * utils has its own build and is not part of that chain.
  */
 export const BUILD_COMMANDS = [

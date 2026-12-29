@@ -17,7 +17,7 @@ needs to be declared — its intra-repo `@excalidraw/*` dependencies point at th
 sibling tarballs by URL and npm follows them automatically:
 
 ```json
-"@excalidraw/excalidraw": "https://github.com/codertapsu/excalidraw/releases/download/v0.18.0-codertapsu.8/excalidraw-excalidraw-0.18.0-codertapsu.8.tgz"
+"@excalidraw/excalidraw": "https://github.com/codertapsu/excalidraw/releases/download/v0.18.0-codertapsu.10/excalidraw-excalidraw-0.18.0-codertapsu.10.tgz"
 ```
 
 The current URL is always in
@@ -45,10 +45,10 @@ integrity hash — changing the bytes behind an existing URL fails installs with
 ## Versioning
 
 Workspace `package.json` files keep the **pristine upstream versions**
-(excalidraw/common/math/element `0.18.0`, fractional-indexing `3.3.0`, utils
-`0.1.2`). The fork suffix (`-codertapsu.<revision>`) is applied **ephemerally at
+(excalidraw/common/math/element `0.18.0`, fractional-indexing `3.3.0`,
+laser-pointer `1.3.1`, utils `0.1.2`). The fork suffix (`-codertapsu.<revision>`) is applied **ephemerally at
 pack time** on each package's own base, and the release tag comes from
-`@excalidraw/excalidraw` (e.g. `v0.18.0-codertapsu.8`).
+`@excalidraw/excalidraw` (e.g. `v0.18.0-codertapsu.10`).
 
 This is deliberate: the previous tooling committed bumped versions into every
 package.json, which guaranteed merge conflicts on every upstream sync. Now
@@ -78,10 +78,10 @@ Either run the **Fork release** workflow from the Actions tab, or locally:
 ```bash
 yarn install
 yarn fork:revision          # bump; use `yarn fork:revision 1` after an upstream version bump
-git commit -am "chore(fork): revision 9"
-yarn fork:pack              # builds all 6 packages, writes dist-packages/
+git commit -am "chore(fork): revision 10"
+yarn fork:pack              # builds all 7 packages, writes dist-packages/
 yarn fork:publish           # creates the GitHub release with the tarballs attached
-git add dist-packages && git commit -m "chore(fork): manifest for v0.18.0-codertapsu.9"
+git add dist-packages && git commit -m "chore(fork): manifest for v0.18.0-codertapsu.10"
 git push origin master
 ```
 
@@ -94,8 +94,8 @@ overrides for local experiments). `yarn fork:notes` previews the release notes.
 - builds via the repo's own chain (`build:packages`, then utils);
 - applies the fork suffix to each package's own upstream base version;
 - rewrites intra-repo `@excalidraw/*` deps to the matching tarball URLs —
-  external `@excalidraw/*` packages that live in other repos (`laser-pointer`,
-  `mermaid-to-excalidraw`, `random-username`) stay on the npm registry;
+  external `@excalidraw/*` packages that live in other repos
+  (`mermaid-to-excalidraw`, `random-username`) stay on the npm registry;
 - strips publish-time hooks and records provenance under `excalidrawFork`;
 - repoints `repository`/`bugs` at this fork.
 
@@ -212,34 +212,61 @@ scripts/sync-upstream.mjs  scripts/set-fork-revision.mjs
 
 Source-level changes (everything under [packages/excalidraw/](packages/excalidraw/)):
 
-- **New `<Excalidraw>` props** — `hideLibrary` and `hideLibraryBrowseButton`. See
-  [packages/excalidraw/types.ts](packages/excalidraw/types.ts) and the
-  prop chain in [index.tsx](packages/excalidraw/index.tsx) →
+- **A hidden library** — the props `hideLibrary` and `hideLibraryBrowseButton`.
+  See [types.ts](packages/excalidraw/types.ts) and the prop chain in
+  [index.tsx](packages/excalidraw/index.tsx) →
   [App.tsx](packages/excalidraw/components/App.tsx) →
   [LayerUI.tsx](packages/excalidraw/components/LayerUI.tsx) →
   [DefaultSidebar.tsx](packages/excalidraw/components/DefaultSidebar.tsx) →
   [LibraryMenu.tsx](packages/excalidraw/components/LibraryMenu.tsx) /
   [LibraryMenuItems.tsx](packages/excalidraw/components/LibraryMenuItems.tsx).
+  Since revision 10 the context menu and the command palette obey `hideLibrary`
+  as well, and an empty library obeys `hideLibraryBrowseButton`.
+- **Switches for single parts of the interface** (revision 10), in `UIOptions`.
+  Without them everything is there, as upstream has it:
+  - `tools: { image, frame, embeddable, laser, mermaid }`: `false` takes one out
+    of both toolbars, the command palette, the shortcuts and the context menu.
+    Upstream knows `image` only, and its toolbar for phones ignores that.
+    Without `embeddable` a pasted link becomes text.
+  - `fontFamilies`: the families the font picker offers. One the scene uses
+    already stays on offer.
+  - `helpButton`: `false` leaves out the question mark in the corner.
+- **`objectsSnapModeEnabled`** (revision 10) — upstream documents this prop and
+  reads it nowhere. Here it works like `gridModeEnabled`.
+- **The popup of a link** (revision 10) is as wide as the editor has room for,
+  and stays inside it: see
+  [Hyperlink.tsx](packages/excalidraw/components/hyperlink/Hyperlink.tsx).
 - **Defensive null-checks** on `appState.searchMatches.matches` in
   [renderer/interactiveScene.ts](packages/excalidraw/renderer/interactiveScene.ts),
   [components/App.tsx](packages/excalidraw/components/App.tsx), and
   [components/SearchMenu.tsx](packages/excalidraw/components/SearchMenu.tsx).
-- **Vietnamese translation** completed to 100% in
-  [locales/vi-VN.json](packages/excalidraw/locales/vi-VN.json) and
-  [locales/percentages.json](packages/excalidraw/locales/percentages.json).
+- **Vietnamese translation**, complete in
+  [locales/vi-VN.json](packages/excalidraw/locales/vi-VN.json).
+
+[tests/hostSwitches.test.tsx](packages/excalidraw/tests/hostSwitches.test.tsx)
+covers what revision 10 brought. After an upstream sync it says which of these
+patches got lost, and which texts the translation lacks. Upstream has rewritten
+the toolbars and the font picker since, and brought a font choice of its own:
+look there first whether a patch is still needed.
 
 ### Known unguarded entry points
 
-`hideLibrary` does not gate every possible way to surface the library. These
-are intentionally left as host-app responsibility:
+With `hideLibrary` these still surface the library. They are left to the host:
 
-- [components/CommandPalette/CommandPalette.tsx:440-441](packages/excalidraw/components/CommandPalette/CommandPalette.tsx#L440-L441)
-  — Cmd-K command that opens the default sidebar to the library tab.
-- [data/library.ts:300-303](packages/excalidraw/data/library.ts#L300-L303) —
-  `excalidrawAPI.updateLibrary({ openLibraryMenu: true })` runtime API.
+- `excalidrawAPI.updateLibrary({ openLibraryMenu: true })`, see
+  [data/library.ts](packages/excalidraw/data/library.ts).
+- A `.excalidrawlib` file dropped onto the canvas, see `loadFileToCanvas` in
+  [components/App.tsx](packages/excalidraw/components/App.tsx).
 
-If you set `hideLibrary={true}`, do not call those code paths from the host
-app. Or revisit and gate them too — both are small follow-ups.
+### Traps when running the tests locally
+
+- `packages/*/dist` from an earlier `fork:pack` shadows the sources: some test
+  helpers import a package by its folder, and then load a second copy of the
+  editor. Ten sidebar tests fail, and `yarn test:typecheck` reports two errors
+  in `MermaidToExcalidraw.test.tsx`. Move the `dist` folders away first.
+- Three tests of `animation.test.ts` count the timers there are, and count one
+  of vitest's own where yarn has installed `@vitest/utils` twice
+  (`node_modules/vitest/node_modules`). They say nothing about the editor.
 
 ---
 

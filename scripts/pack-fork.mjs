@@ -17,8 +17,8 @@
  *   2. Intra-repo `@excalidraw/*` dependencies are rewritten to the matching
  *      tarball URLs, so a consumer declares only `@excalidraw/excalidraw` and
  *      npm follows the URLs for the rest. External @excalidraw packages that
- *      live in other repos (laser-pointer, mermaid-to-excalidraw,
- *      random-username) are left pointing at the registry.
+ *      live in other repos (mermaid-to-excalidraw, random-username) are left
+ *      pointing at the registry.
  *
  *   3. Provenance (upstream version, fork revision, source commit) is recorded
  *      under `excalidrawFork`, and repository/bugs point at the fork.
