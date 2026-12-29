@@ -35,6 +35,9 @@
     "strokeStyle_dashed": "Nét đứt",
     "strokeStyle_dotted": "Chấm",
     "sloppiness": "Độ phác thảo",
+    "pressure": "Nét bút",
+    "pressure_constant": "Nét đều",
+    "pressure_variable": "Nét thanh đậm",
     "opacity": "Độ mờ",
     "textAlign": "Căn chữ",
     "edges": "Góc",
@@ -185,6 +188,9 @@
     "shapeSwitch": "Đổi hình",
     "preferences": "Tùy chọn",
     "preferences_toolLock": "Khóa công cụ",
+    "boxSelectionMode": "Chọn những hình",
+    "boxSelectionContain": "Nằm trọn trong khung",
+    "boxSelectionOverlap": "Chạm vào khung",
     "arrowBinding": "Gắn mũi tên",
     "midpointSnapping": "Bắt vào trung điểm"
   },
@@ -325,6 +331,7 @@
     "magicframe": "Wireframe thành mã",
     "embeddable": "Nhúng web",
     "laser": "Con trỏ laser",
+    "autoshape": "Vẽ thành hình",
     "hand": "Bàn tay (công cụ kéo)",
     "extraTools": "Công cụ khác",
     "mermaidToExcalidraw": "Mermaid thành Excalidraw",
@@ -360,6 +367,7 @@
     "freeDraw": "Nhấp và kéo, thả ra khi hoàn tất",
     "text": "Mẹo: bạn cũng có thể thêm văn bản bằng cách nhấp đúp vào bất kỳ đâu với công cụ chọn",
     "embeddable": "Nhấp và kéo để tạo vùng nhúng website",
+    "autoshape": "Vẽ phác hình chữ nhật, hình tròn, hình thoi, đường thẳng hoặc mũi tên",
     "text_selected": "Nhấp đúp hoặc nhấn {{shortcut}} để sửa văn bản",
     "text_editing": "Nhấn {{shortcut_1}} hoặc {{shortcut_2}} để hoàn tất chỉnh sửa",
     "linearElementMulti": "Nhấp vào điểm cuối hoặc nhấn {{shortcut_1}} hoặc {{shortcut_2}} để hoàn tất",
@@ -367,6 +375,7 @@
     "resize": "Giữ {{shortcut_1}} khi đổi kích thước để giữ tỉ lệ,\ngiữ {{shortcut_2}} để đổi kích thước từ tâm",
     "resizeImage": "Giữ {{shortcut_1}} để đổi kích thước tự do,\ngiữ {{shortcut_2}} để đổi kích thước từ tâm",
     "rotate": "Giữ {{shortcut}} khi xoay để khóa góc",
+    "toggleArrowhead": "Nhấp đúp để thêm hoặc bỏ đầu mũi tên",
     "lineEditor_info": "Giữ {{shortcut_1}} rồi nhấp đúp hoặc nhấn {{shortcut_2}} để sửa điểm",
     "lineEditor_line_info": "Nhấp đúp hoặc nhấn {{shortcut}} để sửa điểm",
     "lineEditor_pointSelected": "Nhấn {{shortcut_1}} để xóa điểm,\n{{shortcut_2}} để nhân đôi, hoặc kéo để di chuyển",
@@ -595,7 +604,9 @@
     "colors": "Màu",
     "shades": "Sắc độ",
     "hexCode": "Mã màu HEX",
-    "noShades": "Không có sắc độ cho màu này"
+    "noShades": "Không có sắc độ cho màu này",
+    "invalidColor": "Mã màu không hợp lệ",
+    "invalidHexLength": "Mã HEX phải có 3, 4, 6 hoặc 8 ký tự"
   },
   "overwriteConfirm": {
     "action": {

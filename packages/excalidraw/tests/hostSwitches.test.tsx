@@ -7,6 +7,7 @@ import type { FontFamilyValues } from "@excalidraw/element/types";
 import { createPasteEvent } from "../clipboard";
 import { CommandPalette, Excalidraw } from "../index";
 import english from "../locales/en.json";
+import vietnamese from "../locales/vi-VN.json";
 import { isSnappingEnabled } from "../snapping";
 
 import { API } from "./helpers/api";
@@ -437,5 +438,20 @@ describe("objectsSnapModeEnabled", () => {
       />,
     );
     expect(snaps()).toBe(false);
+  });
+});
+
+describe("the Vietnamese translation", () => {
+  const keysOf = (texts: object, prefix = ""): string[] =>
+    Object.entries(texts).flatMap(([key, text]) =>
+      typeof text === "object"
+        ? keysOf(text, `${prefix}${key}.`)
+        : [`${prefix}${key}`],
+    );
+
+  it("has every text", () => {
+    const translated = new Set(keysOf(vietnamese));
+
+    expect(keysOf(english).filter((key) => !translated.has(key))).toEqual([]);
   });
 });
