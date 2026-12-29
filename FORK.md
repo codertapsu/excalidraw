@@ -97,6 +97,9 @@ overrides for local experiments). `yarn fork:notes` previews the release notes.
   external `@excalidraw/*` packages that live in other repos
   (`mermaid-to-excalidraw`, `random-username`) stay on the npm registry;
 - strips publish-time hooks and records provenance under `excalidrawFork`;
+- takes the folder it was built in out of the files, which the development
+  builds name: one commit packs to the same bytes on every machine, so a local
+  pack can be held against the CI's (`shasum -a 256 dist-packages/*.tgz`);
 - repoints `repository`/`bugs` at this fork.
 
 Workspace package.json files are edited in place and always restored, so a

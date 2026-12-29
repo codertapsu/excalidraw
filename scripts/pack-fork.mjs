@@ -23,6 +23,11 @@
  *   3. Provenance (upstream version, fork revision, source commit) is recorded
  *      under `excalidrawFork`, and repository/bugs point at the fork.
  *
+ *   4. The folder the packages were built in is taken out of the files. The
+ *      development builds name it, and with it whose machine it was; it also
+ *      made one commit pack to different bytes in different places, so that a
+ *      local pack could not be held against the CI's.
+ *
  * package.json edits are made in place and always reverted, so a failed run
  * leaves the working tree clean.
  */
@@ -105,6 +110,34 @@ if (!skipBuild) {
   }
 } else {
   console.log('Skipping build (--skip-build)\n');
+}
+
+// --- Paths -------------------------------------------------------------------
+
+/** Takes `ROOT` out of every text file below a folder; paths in it are relative to the repository then. */
+function forgetBuildFolder(folder) {
+  let files = 0;
+
+  for (const entry of readdirSync(folder, { withFileTypes: true, recursive: true })) {
+    if (!entry.isFile() || !/\.(js|css|map|ts)$/.test(entry.name)) continue;
+
+    const file = join(entry.parentPath ?? entry.path, entry.name);
+    const text = readFileSync(file, 'utf8');
+    if (!text.includes(ROOT)) continue;
+
+    writeFileSync(file, text.replaceAll(`${ROOT}/`, '').replaceAll(ROOT, '.'));
+    files += 1;
+  }
+
+  return files;
+}
+
+if (!dryRun) {
+  for (const { dir, name } of packages) {
+    const dist = join(ROOT, dir, 'dist');
+    const files = existsSync(dist) ? forgetBuildFolder(dist) : 0;
+    if (files > 0) console.log(`${name}: took the build folder out of ${files} files`);
+  }
 }
 
 // --- Pack --------------------------------------------------------------------
