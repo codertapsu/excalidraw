@@ -87,6 +87,7 @@ const ExcalidrawBase = (props: ExcalidrawProps) => {
     activeTool,
     zenModeEnabled,
     gridModeEnabled,
+    objectsSnapModeEnabled,
     libraryReturnUrl,
     theme,
     name,
@@ -226,6 +227,7 @@ const ExcalidrawBase = (props: ExcalidrawProps) => {
           zenModeEnabled={zenModeEnabled}
           gridModeEnabled={gridModeEnabled}
           libraryReturnUrl={libraryReturnUrl}
+          objectsSnapModeEnabled={objectsSnapModeEnabled}
           theme={theme}
           name={name}
           renderCustomStats={renderCustomStats}

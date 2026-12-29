@@ -30,6 +30,7 @@
 
   &-input {
     width: 18rem;
+    min-width: 0;
     border: none;
     background-color: transparent;
     color: var(--text-primary-color);

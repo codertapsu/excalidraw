@@ -425,6 +425,7 @@ function CommandPaletteInner({
           category: DEFAULT_CATEGORIES.app,
           icon: LibraryIcon,
           viewMode: false,
+          predicate: !appProps.hideLibrary,
           perform: () => {
             if (uiAppState.openSidebar) {
               setAppState({

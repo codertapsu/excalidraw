@@ -159,6 +159,10 @@ export class SnapCache {
 export const isGridModeEnabled = (app: AppClassProperties): boolean =>
   app.props.gridModeEnabled ?? app.state.gridModeEnabled;
 
+/** given as a prop it's the host's, like the grid */
+const isObjectsSnapModeEnabled = (app: AppClassProperties): boolean =>
+  app.props.objectsSnapModeEnabled ?? app.state.objectsSnapModeEnabled;
+
 export const isSnappingEnabled = ({
   event,
   app,
@@ -177,8 +181,8 @@ export const isSnappingEnabled = ({
 
     return (
       (app.state.activeTool.type !== "lasso" || isLassoDragging) &&
-      ((app.state.objectsSnapModeEnabled && !event[KEYS.CTRL_OR_CMD]) ||
-        (!app.state.objectsSnapModeEnabled &&
+      ((isObjectsSnapModeEnabled(app) && !event[KEYS.CTRL_OR_CMD]) ||
+        (!isObjectsSnapModeEnabled(app) &&
           event[KEYS.CTRL_OR_CMD] &&
           !isGridModeEnabled(app)))
     );
@@ -188,7 +192,7 @@ export const isSnappingEnabled = ({
   if (selectedElements.length === 1 && selectedElements[0].type === "arrow") {
     return false;
   }
-  return app.state.objectsSnapModeEnabled;
+  return isObjectsSnapModeEnabled(app);
 };
 
 export const areRoughlyEqual = (a: number, b: number, precision = 0.01) => {

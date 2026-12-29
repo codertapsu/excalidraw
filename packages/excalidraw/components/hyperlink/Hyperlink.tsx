@@ -1,4 +1,4 @@
-import { pointFrom, type GlobalPoint } from "@excalidraw/math";
+import { clamp, pointFrom, type GlobalPoint } from "@excalidraw/math";
 import clsx from "clsx";
 import {
   useCallback,
@@ -55,6 +55,8 @@ import type { AppState, ExcalidrawProps, UIAppState } from "../../types";
 const POPUP_WIDTH = 380;
 const POPUP_HEIGHT = 42;
 const POPUP_PADDING = 5;
+/** to the edges of the editor */
+const POPUP_MARGIN = 8;
 const SPACE_BOTTOM = 85;
 const AUTO_HIDE_TIMEOUT = 500;
 
@@ -236,7 +238,7 @@ export const Hyperlink = ({
     trackEvent("hyperlink", "edit", "popup-ui");
     setAppState({ showHyperlinkPopup: "editor" });
   };
-  const { x, y } = getCoordsForPopover(element, appState, elementsMap);
+  const { x, y, width } = getCoordsForPopover(element, appState, elementsMap);
   if (
     appState.contextMenu ||
     appState.selectedElementsAreBeingDragged ||
@@ -254,7 +256,7 @@ export const Hyperlink = ({
       style={{
         top: `${y}px`,
         left: `${x}px`,
-        width: POPUP_WIDTH,
+        width,
         padding: POPUP_PADDING,
       }}
     >
@@ -363,9 +365,19 @@ const getCoordsForPopover = (
     { sceneX: x1 + element.width / 2, sceneY: y1 },
     appState,
   );
-  const x = viewportX - appState.offsetLeft - POPUP_WIDTH / 2;
-  const y = viewportY - appState.offsetTop - SPACE_BOTTOM;
-  return { x, y };
+  // on a phone the editor can be narrower than the popup, and an element close
+  // to an edge would push it out of the editor on any screen
+  const width = Math.min(POPUP_WIDTH, appState.width - 2 * POPUP_MARGIN);
+  const x = clamp(
+    viewportX - appState.offsetLeft - width / 2,
+    POPUP_MARGIN,
+    appState.width - width - POPUP_MARGIN,
+  );
+  const y = Math.max(
+    viewportY - appState.offsetTop - SPACE_BOTTOM,
+    POPUP_MARGIN,
+  );
+  return { x, y, width };
 };
 
 export const getContextMenuLabel = (
@@ -477,15 +489,15 @@ const shouldHideLinkPopup = (
     return false;
   }
   // hit box to prevent hiding when hovered around popover within threshold
-  const { x: popoverX, y: popoverY } = getCoordsForPopover(
-    element,
-    appState,
-    elementsMap,
-  );
+  const {
+    x: popoverX,
+    y: popoverY,
+    width: popoverWidth,
+  } = getCoordsForPopover(element, appState, elementsMap);
 
   if (
     clientX >= popoverX - threshold &&
-    clientX <= popoverX + POPUP_WIDTH + POPUP_PADDING * 2 + threshold &&
+    clientX <= popoverX + popoverWidth + POPUP_PADDING * 2 + threshold &&
     clientY >= popoverY - threshold &&
     clientY <= popoverY + threshold + POPUP_PADDING * 2 + POPUP_HEIGHT
   ) {
