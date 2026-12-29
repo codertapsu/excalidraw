@@ -44,6 +44,8 @@
     "sharp": "Sharp",
     "round": "Round",
     "arrowheads": "Arrowheads",
+    "arrowhead_start": "Arrowhead at the start",
+    "arrowhead_end": "Arrowhead at the end",
     "arrowhead_none": "None",
     "arrowhead_arrow": "Arrow",
     "arrowhead_bar": "Bar",

@@ -236,19 +236,28 @@ Source-level changes (everything under [packages/excalidraw/](packages/excalidra
   - `helpButton`: `false` leaves out the question mark in the corner.
 - **`objectsSnapModeEnabled`** (revision 10) — upstream documents this prop and
   reads it nowhere. Here it works like `gridModeEnabled`.
-- **The popup of a link** (revision 10) is as wide as the editor has room for,
-  and stays inside it: see
-  [Hyperlink.tsx](packages/excalidraw/components/hyperlink/Hyperlink.tsx).
+- **An editor that is part of a page** (revision 10). It cuts off what lies
+  outside of it, and on a phone it can be wider than high although the phone is
+  held upright. So menus measure their room by the editor, not by the window
+  ([DropdownMenuContent.tsx](packages/excalidraw/components/dropdownMenu/DropdownMenuContent.tsx)),
+  the popovers for colours, fonts and styles open above or below their button
+  where there is no room beside it, and scroll
+  ([PropertiesPopover.tsx](packages/excalidraw/components/PropertiesPopover.tsx)),
+  and the popup of a link is never wider than the editor
+  ([Hyperlink.tsx](packages/excalidraw/components/hyperlink/Hyperlink.tsx)).
 - **Defensive null-checks** on `appState.searchMatches.matches` in
   [renderer/interactiveScene.ts](packages/excalidraw/renderer/interactiveScene.ts),
   [components/App.tsx](packages/excalidraw/components/App.tsx), and
   [components/SearchMenu.tsx](packages/excalidraw/components/SearchMenu.tsx).
 - **Vietnamese translation**, complete in
-  [locales/vi-VN.json](packages/excalidraw/locales/vi-VN.json).
+  [locales/vi-VN.json](packages/excalidraw/locales/vi-VN.json). Revision 10 also
+  translates the labels that were written into the code: the forms of a tool,
+  the fonts, arrowheads, shades, and the button that closes a message.
 
 [tests/hostSwitches.test.tsx](packages/excalidraw/tests/hostSwitches.test.tsx)
-covers what revision 10 brought. After an upstream sync it says which of these
-patches got lost, and which texts the translation lacks. Upstream has rewritten
+covers what revision 10 brought, but for the places of menus and popovers, which
+only a browser knows. After an upstream sync it says which of these patches got
+lost, and which texts the translation lacks. Upstream has rewritten
 the toolbars and the font picker since, and brought a font choice of its own:
 look there first whether a patch is still needed.
 

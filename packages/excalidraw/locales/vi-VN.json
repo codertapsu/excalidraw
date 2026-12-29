@@ -44,6 +44,8 @@
     "sharp": "Sắc nét",
     "round": "Bo tròn",
     "arrowheads": "Đầu mũi tên",
+    "arrowhead_start": "Đầu mũi tên ở điểm đầu",
+    "arrowhead_end": "Đầu mũi tên ở điểm cuối",
     "arrowhead_none": "Không có",
     "arrowhead_arrow": "Mũi tên",
     "arrowhead_bar": "Thanh",

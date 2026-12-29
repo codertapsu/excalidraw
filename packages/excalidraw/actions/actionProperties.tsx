@@ -1865,7 +1865,7 @@ export const actionChangeArrowhead = register<{
           <IconPicker
             visibleSections={startArrowheadOptions.visibleSections}
             hiddenSections={startArrowheadOptions.hiddenSections}
-            label="arrowhead_start"
+            label={t("labels.arrowhead_start")}
             value={getFormValue<Arrowhead | null>(
               elements,
               app,
@@ -1882,7 +1882,7 @@ export const actionChangeArrowhead = register<{
           <IconPicker
             visibleSections={endArrowheadOptions.visibleSections}
             hiddenSections={endArrowheadOptions.hiddenSections}
-            label="arrowhead_end"
+            label={t("labels.arrowhead_end")}
             value={getFormValue<Arrowhead | null>(
               elements,
               app,

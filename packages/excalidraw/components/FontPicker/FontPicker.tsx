@@ -21,23 +21,31 @@ import { FontPickerTrigger } from "./FontPickerTrigger";
 
 import "./FontPicker.scss";
 
+// The names are getters, to be read as they are shown: the language of the
+// editor is loaded after this file.
 export const DEFAULT_FONTS = [
   {
     value: FONT_FAMILY.Excalifont,
     icon: FreedrawIcon,
-    text: t("labels.handDrawn"),
+    get text() {
+      return t("labels.handDrawn");
+    },
     testId: "font-family-hand-drawn",
   },
   {
     value: FONT_FAMILY.Nunito,
     icon: FontFamilyNormalIcon,
-    text: t("labels.normal"),
+    get text() {
+      return t("labels.normal");
+    },
     testId: "font-family-normal",
   },
   {
     value: FONT_FAMILY["Comic Shanns"],
     icon: FontFamilyCodeIcon,
-    text: t("labels.code"),
+    get text() {
+      return t("labels.code");
+    },
     testId: "font-family-code",
   },
 ];

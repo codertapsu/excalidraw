@@ -441,6 +441,47 @@ describe("objectsSnapModeEnabled", () => {
   });
 });
 
+describe("labels in the language of the editor", () => {
+  const labelsOf = (selector: string) =>
+    [...document.querySelectorAll(selector)].map((element) => [
+      element.getAttribute("aria-label"),
+      element.getAttribute("title"),
+    ]);
+
+  it("are not in English on the tools of a phone, nor on the fonts", async () => {
+    await render(
+      <Excalidraw
+        langCode="vi-VN"
+        UIOptions={{ getFormFactor: () => "phone" }}
+      />,
+    );
+    fireEvent.resize(window);
+    await waitFor(() => expect(h.app.editorInterface.formFactor).toBe("phone"));
+    fireEvent.click(await find('[data-testid="toolbar-rectangle"]'));
+    await find(".tool-popover-content");
+    expect(labelsOf(".tool-popover-content button")).toEqual(
+      ["rectangle", "diamond", "ellipse"].map((tool) => {
+        const name =
+          vietnamese.toolBar[tool as "rectangle" | "diamond" | "ellipse"];
+        return [name, name];
+      }),
+    );
+    unmountComponent();
+
+    await render(<Excalidraw langCode="vi-VN" />);
+    const text = API.createElement({ type: "text", text: "Aa" });
+    API.setElements([text]);
+    API.setSelectedElements([text]);
+    await find('[data-testid="font-family-normal"]');
+    const { handDrawn, normal, code } = vietnamese.labels;
+    expect(
+      [...document.querySelectorAll('[data-testid^="font-family-"][title]')]
+        .map((element) => element.getAttribute("title"))
+        .slice(0, 3),
+    ).toEqual([handDrawn, normal, code]);
+  });
+});
+
 describe("the Vietnamese translation", () => {
   const keysOf = (texts: object, prefix = ""): string[] =>
     Object.entries(texts).flatMap(([key, text]) =>
